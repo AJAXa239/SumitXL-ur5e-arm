@@ -1,0 +1,32 @@
+<root BTCPP_format="4" main_tree_to_execute="FetchAndPlace">
+  <BehaviorTree ID="FetchAndPlace">
+    <Sequence name="fetch_and_place">
+      <!-- 1. look at the table from the start pose and remember where the cube is -->
+      <RetryUntilSuccessful num_attempts="3">
+        <CallSkill service="/skill/detect" timeout="90"/>
+      </RetryUntilSuccessful>
+
+      <!-- 2. drive to the staging pose in front of the table -->
+      <RetryUntilSuccessful num_attempts="2">
+        <NavigateToPose x="0.45" y="0.0" yaw="0.0"/>
+      </RetryUntilSuccessful>
+
+      <!-- 3. creep forward 10 cm at a time until the cube is inside the arm's reach -->
+      <RetryUntilSuccessful num_attempts="6">
+        <Fallback name="get_in_reach">
+          <CallSkill service="/skill/check_reach" timeout="10"/>
+          <ForceFailure>
+            <DriveOnHeading distance="0.1" speed="0.1"/>
+          </ForceFailure>
+        </Fallback>
+      </RetryUntilSuccessful>
+
+      <!-- 4. grasp, move, release, fold the arm -->
+      <RetryUntilSuccessful num_attempts="2">
+        <CallSkill service="/skill/pick" timeout="600"/>
+      </RetryUntilSuccessful>
+      <CallSkill service="/skill/place" timeout="180"/>
+      <CallSkill service="/skill/stow" timeout="60"/>
+    </Sequence>
+  </BehaviorTree>
+</root>

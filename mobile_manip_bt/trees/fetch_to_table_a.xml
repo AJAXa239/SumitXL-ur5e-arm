@@ -1,0 +1,65 @@
+<root BTCPP_format="4" main_tree_to_execute="FetchToTableA">
+  <BehaviorTree ID="FetchToTableA">
+    <Sequence name="fetch_to_table_a">
+      <!-- 1. look at the main table and remember where the cube is -->
+      <RetryUntilSuccessful num_attempts="3">
+        <CallSkill service="/skill/detect" timeout="90"/>
+      </RetryUntilSuccessful>
+
+      <!-- 2. drive to the main table and creep into reach -->
+      <RetryUntilSuccessful num_attempts="2">
+        <NavigateToPose x="0.45" y="0.0" yaw="0.0"/>
+      </RetryUntilSuccessful>
+      <RetryUntilSuccessful num_attempts="6">
+        <Fallback name="reach_cube">
+          <CallSkill service="/skill/check_reach" timeout="10"/>
+          <ForceFailure>
+            <DriveOnHeading distance="0.1" speed="0.1"/>
+          </ForceFailure>
+        </Fallback>
+      </RetryUntilSuccessful>
+
+      <!-- 3. grasp the cube, fold the arm with the cube in the gripper, back away -->
+      <RetryUntilSuccessful num_attempts="2">
+        <CallSkill service="/skill/pick" timeout="600"/>
+      </RetryUntilSuccessful>
+      <RetryUntilSuccessful num_attempts="2">
+        <CallSkill service="/skill/stow" timeout="180"/>
+      </RetryUntilSuccessful>
+      <BackUp distance="0.3" speed="0.1" allowance="20"/>
+
+      <!-- 4. drive to a staging point 1.4 m south of the drop point on crate_1 (table A).
+           face_a turns the robot SQUARE to the crate face (not towards the drop point), far
+           from any obstacle. Then drive straight in, like at the main table. -->
+      <RetryUntilSuccessful num_attempts="2">
+        <NavigateToPose x="-0.877" y="0.726" yaw="1.97" timeout="300"/>
+      </RetryUntilSuccessful>
+      <RetryUntilSuccessful num_attempts="3">
+        <CallSkill service="/skill/face_a" timeout="90"/>
+      </RetryUntilSuccessful>
+      <ForceSuccess>
+        <DriveOnHeading distance="0.6" speed="0.2" allowance="30"/>
+      </ForceSuccess>
+      <!-- creep until the drop point is within reach; if the creeps stall, place anyway:
+           place_a itself refuses anything beyond 0.80 m -->
+      <ForceSuccess>
+        <RetryUntilSuccessful num_attempts="8">
+          <Fallback name="reach_table_a">
+            <CallSkill service="/skill/check_reach_a" timeout="10"/>
+            <ForceFailure>
+              <DriveOnHeading distance="0.1" speed="0.1"/>
+            </ForceFailure>
+          </Fallback>
+        </RetryUntilSuccessful>
+      </ForceSuccess>
+
+      <!-- 5. put the cube down on table A and fold the arm -->
+      <RetryUntilSuccessful num_attempts="2">
+        <CallSkill service="/skill/place_a" timeout="180"/>
+      </RetryUntilSuccessful>
+      <RetryUntilSuccessful num_attempts="2">
+        <CallSkill service="/skill/stow" timeout="180"/>
+      </RetryUntilSuccessful>
+    </Sequence>
+  </BehaviorTree>
+</root>

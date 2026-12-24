@@ -1,0 +1,98 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <material name="sensor_dark"><color rgba="0.10 0.10 0.12 1"/></material>
+
+  <!-- ===== Front lidar on the Summit hood (Robosense Helios mesh, 2D scan slice) =====
+       +-115 deg keeps the beams clear of the raised rear deck. -->
+  <link name="lidar_link">
+    <visual>
+      <geometry><mesh filename="${mesh_dir}/helios_16p.stl"/></geometry>
+      <material name="sensor_dark"/>
+    </visual>
+    <inertial>
+      <mass value="0.9"/>
+      <inertia ixx="0.001" ixy="0" ixz="0" iyy="0.001" iyz="0" izz="0.001"/>
+    </inertial>
+  </link>
+  <joint name="lidar_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="lidar_link"/>
+    <origin xyz="0.24 0 0.118" rpy="0 0 0"/>
+  </joint>
+
+  <!-- Scan plane frame, 4 cm above the mesh origin (middle of the lidar head) -->
+  <link name="lidar_scan_link"/>
+  <joint name="lidar_scan_joint" type="fixed">
+    <parent link="lidar_link"/>
+    <child link="lidar_scan_link"/>
+    <origin xyz="0 0 0.04" rpy="0 0 0"/>
+  </joint>
+
+  <gazebo reference="lidar_scan_link">
+    <sensor name="lidar" type="gpu_lidar">
+      <always_on>true</always_on>
+      <update_rate>10</update_rate>
+      <topic>scan</topic>
+      <gz_frame_id>lidar_scan_link</gz_frame_id>
+      <visualize>false</visualize>
+      <lidar>
+        <scan>
+          <horizontal>
+            <samples>400</samples>
+            <resolution>1</resolution>
+            <min_angle>-2.0</min_angle>
+            <max_angle>2.0</max_angle>
+          </horizontal>
+        </scan>
+        <range>
+          <min>0.15</min>
+          <max>10.0</max>
+          <resolution>0.01</resolution>
+        </range>
+        <noise>
+          <type>gaussian</type>
+          <mean>0.0</mean>
+          <stddev>0.01</stddev>
+        </noise>
+      </lidar>
+    </sensor>
+  </gazebo>
+
+  <!-- ===== Wrist RGB-D camera (eye-in-hand), mounted beside the Robotiq gripper ===== -->
+  <link name="camera_link">
+    <visual>
+      <geometry><box size="0.025 0.090 0.025"/></geometry>
+      <material name="sensor_dark"/>
+    </visual>
+    <inertial>
+      <mass value="0.1"/>
+      <inertia ixx="0.0001" ixy="0" ixz="0" iyy="0.0001" iyz="0" izz="0.0001"/>
+    </inertial>
+  </link>
+  <!-- camera x axis (viewing direction) points along the tool z axis -->
+  <joint name="camera_joint" type="fixed">
+    <parent link="ur_tool0"/>
+    <child link="camera_link"/>
+    <origin xyz="0 0.085 0.05" rpy="0 -1.5708 0"/>
+  </joint>
+
+  <gazebo reference="camera_link">
+    <sensor name="camera" type="rgbd_camera">
+      <always_on>true</always_on>
+      <update_rate>15</update_rate>
+      <visualize>false</visualize>
+      <topic>camera</topic>
+      <gz_frame_id>camera_link</gz_frame_id>
+      <camera>
+        <horizontal_fov>1.2</horizontal_fov>
+        <image><width>640</width><height>480</height></image>
+        <clip><near>0.1</near><far>8.0</far></clip>
+        <depth_camera>
+          <clip><near>0.1</near><far>8.0</far></clip>
+        </depth_camera>
+      </camera>
+    </sensor>
+  </gazebo>
+
+</robot>

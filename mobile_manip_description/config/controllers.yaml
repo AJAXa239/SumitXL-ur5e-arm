@@ -1,0 +1,75 @@
+controller_manager:
+  ros__parameters:
+    update_rate: 100
+    use_sim_time: true
+
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+
+    diff_drive_controller:
+      type: diff_drive_controller/DiffDriveController
+
+    arm_controller:
+      type: joint_trajectory_controller/JointTrajectoryController
+
+    gripper_controller:
+      type: parallel_gripper_action_controller/GripperActionController
+
+# Summit XL is a 4-wheel skid-steer. Values follow Robotnik's tested config:
+# right-side wheel joints are mirrored (hence the -1 multiplier) and the effective
+# track width is 0.71 x 0.614 because of wheel slip while turning.
+diff_drive_controller:
+  ros__parameters:
+    use_sim_time: true
+    left_wheel_names: ["front_left_wheel_joint", "rear_left_wheel_joint"]
+    right_wheel_names: ["front_right_wheel_joint", "rear_right_wheel_joint"]
+    wheel_separation: 0.614
+    wheel_separation_multiplier: 1.7
+    wheel_radius: 0.1175
+    left_wheel_radius_multiplier: 1.0
+    right_wheel_radius_multiplier: -1.0
+    odom_frame_id: odom
+    base_frame_id: base_footprint
+    enable_odom_tf: false
+    open_loop: false
+    publish_rate: 50.0
+    cmd_vel_timeout: 0.5
+    pose_covariance_diagonal: [0.001, 0.001, 0.0, 0.0, 0.0, 0.01]
+    twist_covariance_diagonal: [0.001, 0.001, 0.0, 0.0, 0.0, 0.01]
+    linear.x.has_velocity_limits: true
+    linear.x.max_velocity: 1.0
+    linear.x.min_velocity: -1.0
+    linear.x.has_acceleration_limits: true
+    linear.x.max_acceleration: 1.0
+    angular.z.has_velocity_limits: true
+    angular.z.max_velocity: 1.5
+    angular.z.min_velocity: -1.5
+    angular.z.has_acceleration_limits: true
+    angular.z.max_acceleration: 2.0
+
+arm_controller:
+  ros__parameters:
+    use_sim_time: true
+    joints:
+      - ur_shoulder_pan_joint
+      - ur_shoulder_lift_joint
+      - ur_elbow_joint
+      - ur_wrist_1_joint
+      - ur_wrist_2_joint
+      - ur_wrist_3_joint
+    command_interfaces: [position]
+    state_interfaces: [position, velocity]
+    allow_nonzero_velocity_at_trajectory_end: true
+    state_publish_rate: 50.0
+    action_monitor_rate: 20.0
+
+# Gripper action controller: reports reached_goal / stalled, so the behavior tree can tell
+# whether the fingers closed on the cube (stalled) or on nothing (reached the commanded value).
+gripper_controller:
+  ros__parameters:
+    use_sim_time: true
+    joint: robotiq_85_left_knuckle_joint
+    state_interfaces: ["position", "velocity"]
+    allow_stalling: true
+    stall_timeout: 2.0
+    goal_tolerance: 0.02

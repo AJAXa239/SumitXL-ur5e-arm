@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="mobile_manip">
+    <xacro:arg name="initial_positions_file" default="initial_positions.yaml" />
+
+    <!-- Import mobile_manip urdf file -->
+    <xacro:include filename="/home/ajay/ros2_ws/mobile_manip_full.urdf" />
+
+    <!-- Import control_xacro -->
+    <xacro:include filename="mobile_manip.ros2_control.xacro" />
+
+
+    <xacro:mobile_manip_ros2_control name="FakeSystem" initial_positions_file="$(arg initial_positions_file)"/>
+
+</robot>

@@ -1,0 +1,101 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="mobile_manip">
+
+  <xacro:property name="PI" value="3.141592653589793"/>
+  <xacro:property name="mesh_dir" value="file://$(find mobile_manip_description)/meshes"/>
+
+  <!-- Macros from the Summit base, UR, and Robotiq descriptions -->
+  <xacro:include filename="$(find mobile_manip_description)/urdf/summit_base.xacro"/>
+  <xacro:include filename="$(find ur_description)/urdf/ur_macro.xacro"/>
+  <xacro:include filename="$(find robotiq_description)/urdf/robotiq_2f_85_macro.urdf.xacro"/>
+  <xacro:include filename="$(find robotiq_description)/urdf/ur_to_robotiq_adapter.urdf.xacro"/>
+
+  <!-- ===== Mobile base (Summit XL, 4-wheel skid-steer) ===== -->
+  <xacro:summit_base/>
+
+  <!-- ===== Arm: UR5e on the Summit deck ===== -->
+  <xacro:ur_robot
+    name="ur"
+    tf_prefix="ur_"
+    parent="base_link"
+    joint_limits_parameters_file="$(find ur_description)/config/ur5e/joint_limits.yaml"
+    kinematics_parameters_file="$(find ur_description)/config/ur5e/default_kinematics.yaml"
+    physical_parameters_file="$(find ur_description)/config/ur5e/physical_parameters.yaml"
+    visual_parameters_file="$(find ur_description)/config/ur5e/visual_parameters.yaml"
+    force_abs_paths="true">
+    <origin xyz="-0.12 0 0.28" rpy="0 0 0"/>
+  </xacro:ur_robot>
+
+  <!-- ===== Gripper: Robotiq 2F-85 on the UR flange ===== -->
+  <xacro:ur_to_robotiq prefix="" parent="ur_tool0" child="gripper_mount_link"/>
+  <xacro:robotiq_gripper name="robotiq_gripper" prefix="" parent="gripper_mount_link"
+                         sim_gazebo="true" include_ros2_control="false">
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+  </xacro:robotiq_gripper>
+
+  <!-- Tool center point between the fingertips -->
+  <link name="gripper_tcp"/>
+  <joint name="gripper_tcp_joint" type="fixed">
+    <parent link="robotiq_85_base_link"/>
+    <child link="gripper_tcp"/>
+    <origin xyz="0 0 0.15" rpy="0 0 0"/>
+  </joint>
+
+  <!-- ===== Sensors ===== -->
+  <xacro:include filename="$(find mobile_manip_description)/urdf/sensors.xacro"/>
+
+  <!-- ===== ros2_control (one system for wheels, arm, gripper) ===== -->
+  <xacro:macro name="pos_joint" params="name init:=0.0">
+    <joint name="${name}">
+      <command_interface name="position"/>
+      <state_interface name="position"><param name="initial_value">${init}</param></state_interface>
+      <state_interface name="velocity"/>
+    </joint>
+  </xacro:macro>
+
+  <xacro:macro name="wheel_joint" params="name">
+    <joint name="${name}">
+      <command_interface name="velocity">
+        <param name="min">-100</param>
+        <param name="max">100</param>
+      </command_interface>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+  </xacro:macro>
+
+  <ros2_control name="GazeboSimSystem" type="system">
+    <hardware>
+      <plugin>gz_ros2_control/GazeboSimSystem</plugin>
+    </hardware>
+
+    <xacro:wheel_joint name="front_left_wheel_joint"/>
+    <xacro:wheel_joint name="front_right_wheel_joint"/>
+    <xacro:wheel_joint name="rear_left_wheel_joint"/>
+    <xacro:wheel_joint name="rear_right_wheel_joint"/>
+
+    <xacro:pos_joint name="ur_shoulder_pan_joint"  init="0.0"/>
+    <xacro:pos_joint name="ur_shoulder_lift_joint" init="-1.57"/>
+    <xacro:pos_joint name="ur_elbow_joint"         init="0.0"/>
+    <xacro:pos_joint name="ur_wrist_1_joint"       init="-1.57"/>
+    <xacro:pos_joint name="ur_wrist_2_joint"       init="0.0"/>
+    <xacro:pos_joint name="ur_wrist_3_joint"       init="0.0"/>
+
+    <!-- Robotiq: one commanded joint, the rest follow it through mimic joints -->
+    <xacro:pos_joint name="robotiq_85_left_knuckle_joint" init="0.0"/>
+    <joint name="robotiq_85_right_knuckle_joint"/>
+    <joint name="robotiq_85_left_inner_knuckle_joint"/>
+    <joint name="robotiq_85_right_inner_knuckle_joint"/>
+    <joint name="robotiq_85_left_finger_tip_joint"/>
+    <joint name="robotiq_85_right_finger_tip_joint"/>
+  </ros2_control>
+
+  <gazebo>
+    <plugin filename="gz_ros2_control-system" name="gz_ros2_control::GazeboSimROS2ControlPlugin">
+      <parameters>$(find mobile_manip_description)/config/controllers.yaml</parameters>
+    </plugin>
+  </gazebo>
+
+  <xacro:include filename="$(find mobile_manip_description)/urdf/odometry.xacro"/>
+
+</robot>

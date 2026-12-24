@@ -1,0 +1,77 @@
+<?xml version="1.0"?>
+<!-- Robotnik Summit XL base: meshes and inertias from Robotnik Automation (BSD-3-Clause,
+     via easynav_playground_summit_description). 4-wheel skid-steer. -->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <xacro:property name="wheel_radius" value="0.1175"/>
+  <xacro:property name="wheel_offset_x" value="0.229"/>
+  <xacro:property name="wheel_offset_y" value="0.235"/>
+
+  <xacro:macro name="summit_wheel" params="prefix x y flip">
+    <joint name="${prefix}wheel_joint" type="continuous">
+      <parent link="base_link"/>
+      <child link="${prefix}wheel_link"/>
+      <origin xyz="${x} ${y} 0" rpy="0 0 ${PI*flip}"/>
+      <axis xyz="0 1 0"/>
+      <limit effort="100" velocity="100"/>
+      <dynamics damping="0.5" friction="0.5"/>
+    </joint>
+
+    <link name="${prefix}wheel_link">
+      <visual>
+        <origin xyz="0 0 0" rpy="${PI} 0 0"/>
+        <geometry><mesh filename="${mesh_dir}/rubber_wheel_right.dae"/></geometry>
+      </visual>
+      <collision>
+        <origin xyz="0 0 0" rpy="${PI/2} 0 0"/>
+        <geometry><cylinder length="0.1424" radius="${wheel_radius}"/></geometry>
+      </collision>
+      <inertial>
+        <mass value="6.5"/>
+        <origin xyz="0 0 0"/>
+        <inertia ixx="${6.5*(3*0.115*0.115+0.15*0.15)/12}" ixy="0" ixz="0"
+                 iyy="${6.5*0.115*0.115/2}" iyz="0"
+                 izz="${6.5*(3*0.115*0.115+0.15*0.15)/12}"/>
+      </inertial>
+    </link>
+
+    <gazebo reference="${prefix}wheel_link">
+      <mu1>0.2</mu1>
+      <mu2>0.2</mu2>
+      <fdir1>0 0 1</fdir1>
+    </gazebo>
+  </xacro:macro>
+
+  <xacro:macro name="summit_base">
+    <link name="base_footprint"/>
+
+    <joint name="base_footprint_joint" type="fixed">
+      <parent link="base_footprint"/>
+      <child link="base_link"/>
+      <origin xyz="0 0 ${wheel_radius}" rpy="0 0 0"/>
+    </joint>
+
+    <link name="base_link">
+      <inertial>
+        <mass value="25.0"/>
+        <origin xyz="0 0 0"/>
+        <inertia ixx="1.391" ixy="0.004" ixz="0.0" iyy="6.853" iyz="0.0" izz="6.125"/>
+      </inertial>
+      <visual>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <geometry><mesh filename="${mesh_dir}/summit_xl_chassis.dae"/></geometry>
+      </visual>
+      <!-- Box over the chassis body, topping out at the deck (z=0.28) where the arm mounts -->
+      <collision>
+        <origin xyz="-0.005 0 0.155" rpy="0 0 0"/>
+        <geometry><box size="0.65 0.385 0.25"/></geometry>
+      </collision>
+    </link>
+
+    <xacro:summit_wheel prefix="front_right_" x="${wheel_offset_x}"  y="${-wheel_offset_y}" flip="1"/>
+    <xacro:summit_wheel prefix="front_left_"  x="${wheel_offset_x}"  y="${wheel_offset_y}"  flip="0"/>
+    <xacro:summit_wheel prefix="rear_left_"   x="${-wheel_offset_x}" y="${wheel_offset_y}"  flip="0"/>
+    <xacro:summit_wheel prefix="rear_right_"  x="${-wheel_offset_x}" y="${-wheel_offset_y}" flip="1"/>
+  </xacro:macro>
+
+</robot>

@@ -1,0 +1,10 @@
+# Default initial positions for mobile_manip's ros2_control fake system
+
+initial_positions:
+  robotiq_85_left_knuckle_joint: 0
+  ur_elbow_joint: 0
+  ur_shoulder_lift_joint: 0
+  ur_shoulder_pan_joint: 0
+  ur_wrist_1_joint: 0
+  ur_wrist_2_joint: 0
+  ur_wrist_3_joint: 0
