@@ -14,7 +14,7 @@ Mobile pick and place in simulation. A Robotnik Summit XL base carrying a UR5e a
 ## Navigation
 AMCL on a map built with SLAM Toolbox, the Smac 2D planner and the Regulated Pure Pursuit controller. A custom recovery tree clears the costmap, backs up and spins when no path is found.
 
-![Nav2 map, costmaps and planned path in RViz](docs/images/rviz_nav2.png)
+![Nav2 map, costmaps and planned path in RViz](97b0dece-8b68-42b9-9ad6-3c37833dc897.gif)
 
 ## Manipulation
 MoveIt 2 plans the UR5e motions. The gripper's mimic joints require the bullet-featherstone physics engine in Gazebo.
