@@ -19,7 +19,7 @@ AMCL on a map built with SLAM Toolbox, the Smac 2D planner and the Regulated Pur
 ## Manipulation
 MoveIt 2 plans the UR5e motions. The gripper's mimic joints require the bullet-featherstone physics engine in Gazebo.
 
-![MoveIt 2 motion planning in RViz](docs/images/rviz_moveit.png)
+![MoveIt 2 motion planning in RViz](bff05300-3240-4045-8d45-77e1b1349816.gif)
 
 ## Packages
 | Folder | Contents |
