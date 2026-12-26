@@ -2,7 +2,7 @@
 
 Mobile pick and place in simulation. A Robotnik Summit XL base carrying a UR5e arm and a Robotiq 2F-85 gripper finds a cube with its wrist camera, picks it up, drives to another table and places it. Built with ROS 2 Jazzy, Gazebo Harmonic, Nav2, MoveIt 2 and BehaviorTree.CPP.
 
-![Robot in the Gazebo lab world](docs/images/gazebo.png)
+![Robot in the Gazebo lab world](792b6255-ac15-479b-9729-8e974973fdc7.gif)
 
 ## Mission
 1. Detect the cube with the wrist camera (HSV colour and depth).
